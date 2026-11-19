@@ -108,9 +108,9 @@ syncthing.compute.{$DOMAIN} {
   tls internal
   reverse_proxy {$COMPUTE_IP}:8384
 }
-hermes.compute.{$DOMAIN} {
+hermes.{$DOMAIN} {
   tls internal
-  reverse_proxy {$COMPUTE_IP}:9119
+  reverse_proxy hermes:9119
 }
 # herdr web UI plugin (terminal access): drop a visitor-supplied Tailscale login header
 herdr.compute.{$DOMAIN} {

@@ -2,22 +2,41 @@
 # Reference for hermes/data/config.yaml (HERMES_HOME=/opt/data → ./data).
 # The live copy lives in ./data/config.yaml (gitignored). Edit that one, then
 # restart:  mc hermes r
+# Hermes rewrites the live file into its canonical form on start but keeps set values.
 #
-# This wires Hermes to the local OpenAI-compatible model server on 127.0.0.1:11435:
-# the `strata` service since 2026-10-05 (llama-cpp before; it is stopped).
+# Hermes runs on `homelab`; every model it uses runs on homelab-compute and is
+# reached over Tailscale by its MagicDNS name.
 
-# ─── Model: local server (strata) ────────────────────────────────────────────
+# ─── Model: shared engine port on compute (11435: maya | strata) ──────────────
 model:
   # "custom" = any OpenAI-compatible endpoint (aliases: ollama/vllm/llamacpp).
   provider: "custom"
-  # The model server on the host loopback (network_mode: host). Must end in /v1.
-  base_url: "http://127.0.0.1:11435/v1"
+  # maya and strata both bind 11435 and only one runs at a time, so this URL stays
+  # fixed. Must end in /v1. If strata is up, its ALLOWED_HOSTS must include
+  # homelab-compute (DNS-rebinding protection checks the Host header).
+  base_url: "http://homelab-compute:11435/v1"
   # The server ignores the key, but the OpenAI SDK requires a non-empty value.
   api_key: "sk-local"
-  # Strata ignores the model name (it advertises qwen3.8-flash-next-iq3_s); any value works.
-  default: "qwen3.8-27b-ud-q6-xl"
-  # Set the context explicitly; the server's window is 262144 (strata/.env CTX_SIZE).
-  context_length: 131072
+  # The engines serve whatever model they loaded and ignore the requested id;
+  # check with `curl -s http://homelab-compute:11435/v1/models`. Display label only.
+  default: "Maya-XS"
+  # context_length is intentionally omitted: Hermes reads the served model's window
+  # from /v1/models (maya: 1048576; strata: 262144).
+
+# ─── Voice: speech-to-text (speaches) and text-to-speech (kokoro) on compute ──
+stt:
+  provider: "openai"
+  openai:
+    base_url: "http://homelab-compute:8000/v1"
+    api_key: "local"
+    model: "Systran/faster-whisper-base"
+tts:
+  provider: "openai"
+  openai:
+    base_url: "http://homelab-compute:8880/v1"
+    api_key: "local"
+    model: "kokoro"
+    voice: "af_heart"
 
 # ─── Terminal backend ────────────────────────────────────────────────────────
 # "local" runs tool commands inside this container — the container is the
@@ -28,5 +47,12 @@ terminal:
   cwd: "/opt/data/workspace"
   timeout: 180
 
-agent:
-  max_turns: 60
+# ─── Dashboard auth ──────────────────────────────────────────────────────────
+# Required: the dashboard (HERMES_DASHBOARD=1, 0.0.0.0:9119) refuses a non-loopback
+# bind without an auth provider. Hash a password inside the container with:
+#   docker exec -it -w /opt/hermes hermes python -c "import getpass; \
+#     from plugins.dashboard_auth.basic import hash_password; print(hash_password(getpass.getpass()))"
+dashboard:
+  basic_auth:
+    username: "your-username"
+    password_hash: "scrypt$16384$8$1$your-hash"
