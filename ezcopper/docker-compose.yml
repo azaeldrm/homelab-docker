@@ -1,30 +1,16 @@
+# Production only: pinned to CI-published sha tags and never built here. Dev runs on compute
+# from the ezcopper repo (compose.yaml, container ezcopper-dev).
 services:
-  # Staging slot. Caddy already routes ezcopper.test.{$DOMAIN} and
-  # monitor.ezcopper.test.{$DOMAIN} here; its ./data-test keeps a separate browser
-  # profile, activity history and settings from the live service.
-  ezcopper-test:
-    image: ghcr.io/azaeldrm/ezcopper:sha-2f595b2
-    container_name: ezcopper-test
-    volumes:
-      - ./data-test:/data
-    env_file:
-      - .env
-    environment:
-      - ${DISPLAY:-99}
-    shm_size: "1gb"
-    restart: unless-stopped
-    stop_grace_period: ${STOP_GRACE_PERIOD:-10s}
-    networks:
-      - caddy-net
-
   ezcopper:
-    image: ghcr.io/azaeldrm/ezcopper:sha-2f595b2
+    image: ghcr.io/azaeldrm/ezcopper:sha-1f0861f
     container_name: ezcopper
     volumes:
       - ./data:/data
     env_file:
       - .env
     environment:
+      - EZCOPPER_SECRETS_KEY_FILE=/data/secrets.key
+      - EZCOPPER_RECORD_VIDEO=0
       - ${DISPLAY:-99}
     shm_size: "1gb"
     restart: unless-stopped

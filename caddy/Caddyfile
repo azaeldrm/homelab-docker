@@ -38,17 +38,9 @@ ezcopper.{$DOMAIN} {
   tls internal
   reverse_proxy ezcopper:8000
 }
-ezcopper.test.{$DOMAIN} {
-  tls internal
-  reverse_proxy ezcopper-test:8000
-}
 monitor.ezcopper.{$DOMAIN} {
   tls internal
   reverse_proxy ezcopper:6080
-}
-monitor.ezcopper.test.{$DOMAIN} {
-  tls internal
-  reverse_proxy ezcopper-test:6080
 }
 stronghold.{$DOMAIN} {
   tls internal
@@ -103,6 +95,14 @@ murmur.test.compute.{$DOMAIN} {
 murmur.dev.compute.{$DOMAIN} {
   tls internal
   reverse_proxy {$COMPUTE_IP}:9020
+}
+ezcopper.dev.compute.{$DOMAIN} {
+  tls internal
+  reverse_proxy {$COMPUTE_IP}:8130
+}
+monitor.ezcopper.dev.compute.{$DOMAIN} {
+  tls internal
+  reverse_proxy {$COMPUTE_IP}:6130
 }
 syncthing.compute.{$DOMAIN} {
   tls internal
