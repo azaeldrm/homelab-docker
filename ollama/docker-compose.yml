@@ -5,9 +5,14 @@ services:
     restart: unless-stopped
     privileged: true
     volumes:
-      - ollama:/root/.ollama
+      # Models + keys. OLLAMA_DATA_DIR: bind path on the 2nd SSD since 2026-11-13 (copied from the old named volume); unset = named volume
+      - ${OLLAMA_DATA_DIR:-ollama}:/root/.ollama
+    # Loopback and Tailscale only (TAILSCALE_IP in .env), not the LAN.
+    ports:
+      - "127.0.0.1:11434:11434"
+      - "${TAILSCALE_IP}:11434:11434"
     networks:
-      - ollama-net
+      - inference-net
     environment:
       - OLLAMA_HOST=0.0.0.0:11434
 
@@ -15,5 +20,5 @@ volumes:
   ollama:
 
 networks:
-  ollama-net:
+  inference-net:
     external: true

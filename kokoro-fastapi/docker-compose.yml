@@ -4,17 +4,30 @@ services:
     container_name: kokoro-fastapi
     restart: unless-stopped
     environment:
-      - NVIDIA_VISIBLE_DEVICES=all
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
+      # ─── CPU only while Maya holds both 3090s (2026-11-09) ───
+      # Measured 4.4x real time on 6 cores with this image and no GPU.
+      # Back to the GPU: NVIDIA_VISIBLE_DEVICES=all, USE_GPU=true, DEVICE=gpu, restore deploy.
+      - NVIDIA_VISIBLE_DEVICES=void
+      - USE_GPU=false
+      - DEVICE=cpu
+    # Cores 6-11, low CPU weight so Maya wins under contention, RAM capped.
+    cpuset: "6-11"
+    cpu_shares: 256
+    mem_limit: 4g
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+    # Loopback and Tailscale only (TAILSCALE_IP in .env), not the LAN.
+    ports:
+      - "127.0.0.1:8880:8880"
+      - "${TAILSCALE_IP}:8880:8880"
     networks:
-      - ollama-net
+      - inference-net
 
 networks:
-  ollama-net:
+  inference-net:
     external: true

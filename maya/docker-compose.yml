@@ -1,0 +1,45 @@
+# ─── Maya: Maya-XS DSV41 on Project Maya (a Strata-derived engine) ───
+# Production Maya-XS v2 on Maya v1.1.88 (since 2026-12-01, run 2026-12-01_03; own pack copy Maya-XS/maya-ds4-v1188-p2), 1,048,576 context, TP2, vision, DSpark, suffix draft 3, p2, adaptive draft-cost and 8K prefill chunk.
+# Alternative to the `strata` service (Qwen3.8-Flash-Next), NOT a companion: both want both GPUs and most of the RAM, so run one at a time:
+#   mc strata d && mc maya u        (back:  mc maya d && mc strata u)
+# Same port as `strata` (11435; only one runs at a time), so clients keep one URL and discover the model from /v1/models. Reachable: loopback and Tailscale. NOT bound to the LAN.
+# Benchmarks and tuning: runs/2026-11-03_03_maya-xs-v1150-p2-production-switch and 2026-11-05_01_maya-v1154-production-upgrade; p2 and adaptive draft-cost measured in run 2026-11-03_02.
+services:
+  maya:
+    image: maya:${MAYA_VERSION}
+    # Built from pinned Project Maya v1.1.88 source (commit 3ab51d48c84d) with its DS4 engine; benchmarked in run 2026-12-01_01, upgrade in run 2026-12-01_03 (v1.1.54: run 2026-11-05_01).
+    container_name: maya
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:${HOST_PORT}:8080"
+      - "${TAILSCALE_IP}:${HOST_PORT}:8080"
+
+    volumes:
+      # Per-quant config written by Maya's first-run setup (copied from the benchmark volume, 2026-10-11); named volume = survives container recreation.
+      - maya-data:/data
+      # Maya-XS model, pack, DSpark and vision files under the shared model root (MODELS_DIR, on the 2nd SSD since 2026-11-13; data/ is git-ignored). Writable: the engine writes session slots into pack/.
+      - ${MODELS_DIR:-./data/models}:/models
+
+    environment:
+      CONFIG: /data/config/maya-${CONFIG_NAME}.json
+      PORT: "8080"
+      MAYA_DS4_DRAFT_COST: "1"
+
+    gpus: all
+    ulimits:
+      memlock: -1              # Maya page-locks its RAM expert tier
+
+    networks:
+      inference-net:
+        # One name for whichever engine runs (they share 127.0.0.1:11435 too): http://llm:8080/v1
+        aliases: [llm]
+
+networks:
+  inference-net:
+    external: true
+
+volumes:
+  maya-data:
+    name: ${MAYA_DATA_VOLUME:-maya_data_v1030}     # per-version data volume (config of the quant in .env): maya_data_v1030 = v1.0.30 + UD-IQ3_XXS, maya_data_v1117 = v1.1.17 + Maya-S24, maya_data_v1123 = v1.1.23, maya_data_v1125 = v1.1.25 (all the same Maya-S24 config); created by `docker volume create`, never removed by `down`
+    external: true

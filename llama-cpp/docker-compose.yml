@@ -63,8 +63,10 @@ services:
     shm_size: "2gb"
 
     networks:
-      - ollama-net
+      inference-net:
+        # One name for whichever engine runs (they share 127.0.0.1:11435 too): http://llm:8080/v1
+        aliases: [llm]
 
 networks:
-  ollama-net:
+  inference-net:
     external: true

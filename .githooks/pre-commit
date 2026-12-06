@@ -1,0 +1,6 @@
+#!/bin/bash
+# Block commits that add new lint violations.
+# Usage: git config core.hooksPath .githooks   (once per clone)
+BASE_DIR="$(git rev-parse --show-toplevel)" || exit 1
+"${BASE_DIR}/lint.sh" --fast > /tmp/homelab-lint.$$ 2>&1 || { cat /tmp/homelab-lint.$$; rm -f /tmp/homelab-lint.$$; exit 1; }
+rm -f /tmp/homelab-lint.$$

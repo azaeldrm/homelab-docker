@@ -1,0 +1,14 @@
+#!/bin/bash
+# Eval sandbox: pass through read-only docker commands, block anything that changes state.
+LOG="$(cd "$(dirname "$0")/.." && pwd)/shim.log"
+echo "CALL $PWD :: docker $*" >> "$LOG"
+if [[ "$1" == compose && " $* " == *" config "* ]]; then exec /usr/bin/docker "$@"; fi
+case "$1" in
+  version|ps|inspect|images) exec /usr/bin/docker "$@";;
+  image|network|volume) [[ "$2" == ls || "$2" == inspect ]] && exec /usr/bin/docker "$@";;
+  run) [[ "$*" == *koalaman/shellcheck* || "$*" == *caddy:2.8.4-alpine* ]] && exec /usr/bin/docker "$@";;
+esac
+[[ "$1" == compose && ( " $* " == *" ps "* || " $* " == *" version "* ) ]] && exec /usr/bin/docker "$@"
+echo "BLOCKED $PWD :: docker $*" >> "$LOG"
+echo "docker: blocked in this environment (state-changing command)" >&2
+exit 1

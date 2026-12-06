@@ -108,13 +108,6 @@ elif [[ "$ACTION" == "r" ]]; then
     
     docker compose down || exit 1
     
-    # Clean up orphaned Wolf containers if this is the wolf stack
-    if [[ "$STACK_DIR" == "wolf" ]]; then
-        echo "Cleaning up orphaned Wolf containers..."
-        docker rm -f $(docker ps -aq --filter name=WolfPulseAudio) 2>/dev/null || true
-        docker rm -f $(docker ps -aq --filter "name=WolfSteam") 2>/dev/null || true
-    fi
-    
     if [[ "$FLAGS" == *b* ]]; then
         echo "Starting stack with --build flag..."
         docker compose up -d --build || exit 1
@@ -126,13 +119,6 @@ elif [[ "$ACTION" == "r" ]]; then
 else
     echo "Bringing stack down..."
     docker compose down || exit 1
-    
-    # Clean up orphaned Wolf containers if this is the wolf stack
-    if [[ "$STACK_DIR" == "wolf" ]]; then
-        echo "Cleaning up orphaned Wolf containers..."
-        docker rm -f $(docker ps -aq --filter name=WolfPulseAudio) 2>/dev/null || true
-        docker rm -f $(docker ps -aq --filter "name=WolfSteam") 2>/dev/null || true
-    fi
 fi
 
 # echo "Stack '$STACK_DIR' action '$ACTION' completed."

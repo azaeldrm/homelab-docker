@@ -17,7 +17,7 @@ services:
       - ./data/murmur:/data
     networks:
       - internal
-      - ollama-net
+      - inference-net
 
   murmur-postgres:
     image: pgvector/pgvector:pg17
@@ -40,5 +40,5 @@ services:
 
 networks:
   internal:
-  ollama-net:
+  inference-net:
     external: true
