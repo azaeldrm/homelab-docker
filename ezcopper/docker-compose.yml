@@ -2,7 +2,7 @@
 # (compose.yaml, container ezcopper-dev).
 services:
   ezcopper:
-    image: ghcr.io/azaeldrm/ezcopper:sha-1f0861f
+    image: ghcr.io/azaeldrm/ezcopper:sha-ddd7119
     container_name: ezcopper
     volumes:
       - ./data:/data
