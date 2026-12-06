@@ -18,8 +18,9 @@ model:
   # The server ignores the key, but the OpenAI SDK requires a non-empty value.
   api_key: "sk-local"
   # The engines serve whatever model they loaded and ignore the requested id;
-  # check with `curl -s http://homelab-compute:11435/v1/models`. Display label only.
-  default: "Maya-XS"
+  # check with `curl -s http://homelab-compute:11435/v1/models`. Use the id listed there:
+  # Hermes shows it and records it with each session.
+  default: "deepseek-v4.1-flash"
   # Maya has native vision, but Hermes cannot detect it for a custom model id. Without this,
   # images go to a separate auxiliary vision call that evicts Maya's prefix cache
   # (slow, and 120s timeouts on large images). With it, images attach natively to the main chat.
