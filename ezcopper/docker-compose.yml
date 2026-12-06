@@ -1,5 +1,5 @@
-# Production only: pinned to CI-published sha tags and never built here. Dev runs on compute
-# from the ezcopper repo (compose.yaml, container ezcopper-dev).
+# Production: pinned to a CI-published sha tag. Dev runs on compute from the ezcopper repo
+# (compose.yaml, container ezcopper-dev).
 services:
   ezcopper:
     image: ghcr.io/azaeldrm/ezcopper:sha-1f0861f

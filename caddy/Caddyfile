@@ -44,7 +44,7 @@ monitor.ezcopper.{$DOMAIN} {
 }
 stronghold.{$DOMAIN} {
   tls internal
-  reverse_proxy stronghold-stronghold-1:8118
+  reverse_proxy stronghold:8118
 }
 glkvm.{$DOMAIN} {
   tls internal
