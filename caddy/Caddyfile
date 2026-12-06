@@ -90,7 +90,7 @@ murmur.dev.compute.{$DOMAIN} {
 }
 stronghold.dev.compute.{$DOMAIN} {
   tls internal
-  reverse_proxy {$COMPUTE_IP}:8119
+  reverse_proxy {$COMPUTE_IP}:8118
 }
 ezcopper.dev.compute.{$DOMAIN} {
   tls internal
