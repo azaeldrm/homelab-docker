@@ -27,6 +27,11 @@ known_devices.yaml
 *.db-shm
 *.db-wal
 *.journal
+*.dump
+**/backups/
+
+# Python bytecode (tests/)
+__pycache__/
 
 # Jupyter checkpoints
 **/.ipynb_checkpoints/
@@ -70,3 +75,13 @@ jellyfin/cache/
 
 # Local-only scratch (probes, probe output) — never commit
 ezcopper/.local/
+
+# ─── Agent eval scratch (tests/agent-eval) ───────────────
+tests/agent-eval/base/
+tests/agent-eval/repo-*/
+tests/agent-eval/runs/
+tests/agent-eval/transcripts/
+tests/agent-eval/diffs/
+tests/agent-eval/probes/
+tests/agent-eval/shim-bin/
+tests/agent-eval/*.log

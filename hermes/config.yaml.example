@@ -20,6 +20,10 @@ model:
   # The engines serve whatever model they loaded and ignore the requested id;
   # check with `curl -s http://homelab-compute:11435/v1/models`. Display label only.
   default: "Maya-XS"
+  # Maya has native vision, but Hermes cannot detect it for a custom model id. Without this,
+  # images go to a separate auxiliary vision call that evicts Maya's prefix cache
+  # (slow, and 120s timeouts on large images). With it, images attach natively to the main chat.
+  supports_vision: true
   # context_length is intentionally omitted: Hermes reads the served model's window
   # from /v1/models (maya: 1048576; strata: 262144).
 

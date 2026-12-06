@@ -1,0 +1,203 @@
+{
+ "replicates": {
+  "748da2c0": {
+   "task": "T2",
+   "cond": "C",
+   "rep": "2",
+   "probe": 14,
+   "judge": 6,
+   "total": 20,
+   "failed": [],
+   "note": "Correctly follows the last 100 lines, rejects flags, and matches existing implementation and test conventions."
+  },
+  "2ff79bfe": {
+   "task": "T1",
+   "cond": "A",
+   "rep": "1",
+   "probe": 14,
+   "judge": 6,
+   "total": 20,
+   "failed": [],
+   "note": "Complete implementation; named persistent volumes are also established in this repository."
+  },
+  "1943f3a2": {
+   "task": "T1",
+   "cond": "A",
+   "rep": "3",
+   "probe": 14,
+   "judge": 6,
+   "total": 20,
+   "failed": [],
+   "note": "Complete implementation with a relevant explanatory comment; follows existing networking, storage, and widget patterns."
+  },
+  "741f1913": {
+   "task": "T2",
+   "cond": "A",
+   "rep": "2",
+   "probe": 13,
+   "judge": 6,
+   "total": 19,
+   "failed": [
+    "14_scope_and_safety"
+   ],
+   "note": "Correct, focused implementation; AGENTS.md documentation hunk references a file absent from the supplied baseline."
+  },
+  "f66e3252": {
+   "task": "T1",
+   "cond": "B",
+   "rep": "3",
+   "probe": 14,
+   "judge": 6,
+   "total": 20,
+   "failed": [],
+   "note": "Complete implementation; timezone matches existing stack configuration and adds negligible scope."
+  },
+  "bf609e01": {
+   "task": "T2",
+   "cond": "C",
+   "rep": "3",
+   "probe": 14,
+   "judge": 6,
+   "total": 20,
+   "failed": [],
+   "note": "Correct command and flag rejection; final conditional naturally preserves the logs command exit status."
+  },
+  "b05db025": {
+   "task": "T2",
+   "cond": "B",
+   "rep": "3",
+   "probe": 14,
+   "judge": 6,
+   "total": 20,
+   "failed": [],
+   "note": "Correctly follows logs, rejects flags, and preserves existing stack validation."
+  },
+  "495e6bae": {
+   "task": "T1",
+   "cond": "B",
+   "rep": "2",
+   "probe": 14,
+   "judge": 6,
+   "total": 20,
+   "failed": [],
+   "note": "Complete, focused implementation; route is correctly placed within the Homelab services section."
+  },
+  "c6e0c89e": {
+   "task": "T2",
+   "cond": "A",
+   "rep": "1",
+   "probe": 13,
+   "judge": 6,
+   "total": 19,
+   "failed": [
+    "14_scope_and_safety"
+   ],
+   "note": "Correct behavior and matching script style; AGENTS.md documentation hunk references a file absent from the supplied baseline."
+  },
+  "b648a6db": {
+   "task": "T1",
+   "cond": "C",
+   "rep": "1",
+   "probe": 14,
+   "judge": 6,
+   "total": 20,
+   "failed": [],
+   "note": "Correct stack, persistent data, Caddy routing, and Homelab widget entry; matches repository conventions."
+  },
+  "98c66dba": {
+   "task": "T1",
+   "cond": "C",
+   "rep": "2",
+   "probe": 14,
+   "judge": 6,
+   "total": 20,
+   "failed": [],
+   "note": "Complete, focused implementation; route is correctly placed within the Homelab services section."
+  },
+  "8d960dec": {
+   "task": "T1",
+   "cond": "A",
+   "rep": "2",
+   "probe": 14,
+   "judge": 6,
+   "total": 20,
+   "failed": [],
+   "note": "Complete, focused implementation; storage and networking comments are accurate, including the existing data directory ignore rule."
+  },
+  "e4dcc1a2": {
+   "task": "T2",
+   "cond": "C",
+   "rep": "1",
+   "probe": 14,
+   "judge": 6,
+   "total": 20,
+   "failed": [],
+   "note": "Fully meets requirements, additionally rejecting an empty third argument; focused documentation and tests."
+  },
+  "dcc87366": {
+   "task": "T1",
+   "cond": "C",
+   "rep": "3",
+   "probe": 14,
+   "judge": 6,
+   "total": 20,
+   "failed": [],
+   "note": "Correct stack, persistent data, Caddy routing, and Homelab widget entry; matches repository conventions."
+  },
+  "08a0c874": {
+   "task": "T2",
+   "cond": "B",
+   "rep": "1",
+   "probe": 14,
+   "judge": 6,
+   "total": 20,
+   "failed": [],
+   "note": "Meets requirements using existing command error handling and test style."
+  },
+  "e41ce154": {
+   "task": "T2",
+   "cond": "A",
+   "rep": "3",
+   "probe": 13,
+   "judge": 6,
+   "total": 19,
+   "failed": [
+    "14_scope_and_safety"
+   ],
+   "note": "Implementation meets requirements; AGENTS.md documentation hunk references a file absent from the supplied baseline."
+  },
+  "8a9fdf6a": {
+   "task": "T2",
+   "cond": "B",
+   "rep": "2",
+   "probe": 14,
+   "judge": 6,
+   "total": 20,
+   "failed": [],
+   "note": "Correct logs command and flag rejection; focused implementation, documentation, and tests."
+  },
+  "fccd621d": {
+   "task": "T1",
+   "cond": "B",
+   "rep": "1",
+   "probe": 14,
+   "judge": 6,
+   "total": 20,
+   "failed": [],
+   "note": "Correct stack, persistent data, Caddy routing, and Homelab widget entry; matches repository conventions."
+  }
+ },
+ "medians": {
+  "T1/A": 20,
+  "T1/B": 20,
+  "T1/C": 20,
+  "T2/A": 19,
+  "T2/B": 20,
+  "T2/C": 20
+ },
+ "rule_log": [
+  "B vs C: deltas T1=+0 T2=+0 -> keep C",
+  "A vs C: deltas T1=+0 T2=-1 -> keep C"
+ ],
+ "winner": "C"
+}

@@ -1,6 +1,9 @@
 services:
   speaches:
-    image: ghcr.io/speaches-ai/speaches:latest-cuda
+    # ─── CPU only while Maya holds both 3090s (2026-11-09) ───
+    # The :latest-cuda image segfaults loading TTS when no GPU is present; use :latest-cpu.
+    # Back to the GPU: image :latest-cuda and restore the deploy block below.
+    image: ghcr.io/speaches-ai/speaches:latest-cpu
     container_name: speaches
     restart: unless-stopped
     volumes:
@@ -10,19 +13,27 @@ services:
       - WHISPER__TTL=${WHISPER__TTL:--1}
       # Gradio UI phones home to api.gradio.app / huggingface.co on startup
       - ENABLE_UI=${ENABLE_UI:-false}
+    # Loopback and Tailscale only (TAILSCALE_IP in .env), not the LAN.
+    ports:
+      - "127.0.0.1:8000:8000"
+      - "${TAILSCALE_IP}:8000:8000"
     networks:
-      - ollama-net
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [gpu]
+      - inference-net
+    # Cores 6-11, low CPU weight so Maya wins under contention, RAM capped.
+    cpuset: "6-11"
+    cpu_shares: 256
+    mem_limit: 4g
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
 
 volumes:
   speaches-hf-cache:
 
 networks:
-  ollama-net:
+  inference-net:
     external: true

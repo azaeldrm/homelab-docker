@@ -11,11 +11,11 @@ services:
     volumes:
       - open-webui:/app/backend/data
     networks:
-      - ollama-net
+      - inference-net
 
 volumes:
   open-webui:
 
 networks:
-  ollama-net:
+  inference-net:
     external: true

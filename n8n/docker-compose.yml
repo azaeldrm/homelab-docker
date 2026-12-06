@@ -18,8 +18,8 @@ services:
     volumes:
       - ./data:/home/node/.n8n
     networks:
-      - ollama-net
+      - inference-net
 
 networks:
-  ollama-net:
+  inference-net:
     external: true

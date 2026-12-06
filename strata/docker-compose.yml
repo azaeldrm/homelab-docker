@@ -1,12 +1,16 @@
 # ─── Strata: Qwen3.8-Flash-Next on the Strata engine ───
-# Local OpenAI- and Anthropic-compatible model server. Replaces llama-cpp as the main LLM service and takes over its port (11435), so clients
-# that pointed at llama-cpp (Hermes, Pi) keep working: base URL http://127.0.0.1:11435/v1 (or the Tailscale address), any API key, any model name.
-# Reachable: loopback, Tailscale, and other containers on ollama-net as http://strata:8080/v1. NOT bound to the LAN.
-# Benchmarks and why this engine: /srv/code/benchmarks/strata (report at http://homelab-compute:8099). Do not run it beside llama-cpp, ollama or the bench-* containers: all want both GPUs.
+# Local OpenAI- and Anthropic-compatible model server. Takes over llama-cpp's old port (11435): base URL http://127.0.0.1:11435/v1 (or the Tailscale address).
+# No API key (any key or none works, as on v0.1.x): the image's own entrypoint always requires one, so a patched copy of it is mounted (entrypoint.keyless.sh, NO_API_KEY=1). The server prints an open-access warning; the host binds loopback and Tailscale only.
+# Sampling needs no setting: a request without sampling fields gets the Qwen model card's (thinking 1.0/0.95/20, instruct 0.7/0.8/20 + presence penalty 1.5).
+# Reachable: loopback, Tailscale, and other containers on inference-net as http://strata:8080/v1. NOT bound to the LAN.
+# Benchmarks and why this engine: /srv/code/benchmarks (strata/, static report at /srv/code/benchmarks/report/public — serve ad hoc when needed; the old benchmarks-site container is gone). Do not run it beside maya, llama-cpp, ollama or the bench-* containers: all want both GPUs.
+# Since 2026-10-21 (v0.2.2): the container is environment-driven (`strata launch --no-tui`, docker/entrypoint.sh in the Strata source); LOW_RAM, KV_STREAMING and CONFIG of v0.1.x are gone.
+# Previous files: docker-compose.yml.bak-20261021-v022 and .env.bak-20261021-v022 (v0.1.43, UD-IQ4_XS, volume strata_data_v0401).
 services:
   strata:
     image: strata:${STRATA_VERSION}
-    # Built once from the pinned upstream tag (sm_86 only, no vision encoder): `mc strata u b`, or `docker compose build`.
+    # The image is the benchmark build (sm_86 only, no vision encoder): tagged from strata-bench:v0.2.2, built by /srv/code/benchmarks/runs/2026-10-21_01_strata-v022-image-build
+    # (the repository's Dockerfile plus one ENV line for the source commit). Do not rebuild from this context: the v0.2.2 packager needs the commit.
     build:
       context: https://github.com/Niko1221/Strata.git#${STRATA_VERSION}
       args:
@@ -20,35 +24,45 @@ services:
       - "${TAILSCALE_IP}:${HOST_PORT}:8080"
 
     volumes:
-      # Pack, MTP layer and per-quant config (written by the first-run setup); named volume = survives container recreation.
+      # Packs, run settings and presets (built on first start per quant); named volume = survives container recreation.
       - strata-data:/data
-      # GGUF files, one folder per quant (data/ is git-ignored). Writable: Strata writes small .done markers beside the files.
-      - ./data/models:/models
+      # The GGUF files of the served quant, read-only.
+      - ${MODELS_DIR:-./data/models}/${QUANT}:/models/${QUANT}:ro     # MODELS_DIR: model root on the 2nd SSD since 2026-11-13
+      # The image's entrypoint cannot start without an API key; this copy adds NO_API_KEY=1 (two marked lines, see its header).
+      - ./entrypoint.keyless.sh:/opt/strata/entrypoint.sh:ro
 
     environment:
-      FAMILY: qwen
-      MODEL: ${QUANT}          # IQ3_S or IQ3_XXS; picks /data/config/strata-<quant>.json
+      MODEL: ${QUANT}          # UD-IQ4_XS, UD-Q4_K_XL or UD-Q5_K_XL
+      FAMILY: ${FAMILY}        # unsloth for all three
+      MODEL_PATH: /models/${QUANT}
       CONTEXT: "${CTX_SIZE}"
-      VISION: "no"
-      GPUS: all                # layer split across both 3090s, per-card expert caches
-      KV: int8                 # 8-bit KV; from 64K the KV streams from RAM (VRAM stays flat)
-      LOW_RAM: "off"           # all experts pinned in RAM (setup cannot see a container's memory limit, so say it explicitly)
+      KV: int8                 # 8-bit KV
+      GPUS: "0,1"              # layer split across both 3090s
+      PARALLEL: "1"            # one request at a time, as every benchmark row
+      VISION: "off"            # text only (the image has no picture reader)
+      TUNE: skip               # no tuning pass at start (the benchmark rows were untuned too)
+      PRESET: ${PRESET}        # the saved settings in the volume
+      NO_API_KEY: "1"          # serve without a key, as v0.1.x did (loopback and Tailscale only; the server prints an open-access warning). Set API_KEY instead to require one.
       # DNS-rebinding protection answers only to these host names (IP addresses always pass): the container name for other containers
-      # on ollama-net, and this machine's Tailscale names. Add a name here if a client uses another one.
+      # on inference-net, and this machine's Tailscale names. Add a name here if a client uses another one.
       STRATA_ALLOWED_HOSTS: "${ALLOWED_HOSTS}"
 
     gpus: all
     ulimits:
-      memlock: -1              # Strata page-locks ~47-55 GB of experts
+      memlock: -1              # the engine page-locks its RAM expert tier
+    shm_size: 2g
+    stop_grace_period: 2m
 
     networks:
-      - ollama-net
+      inference-net:
+        # One name for whichever engine runs (they share 127.0.0.1:11435 too): http://llm:8080/v1
+        aliases: [llm]
 
 networks:
-  ollama-net:
+  inference-net:
     external: true
 
 volumes:
   strata-data:
-    name: strata_data
-    external: true             # created once and filled by the first-run setup (docker volume create strata_data); never removed by `down`
+    name: bench_strata22_data  # the v0.2.2 benchmark volume (run 2026-10-21_02): holds the UD-Q5_K_XL pack; created by the bench compose, kept by `down`
+    external: true

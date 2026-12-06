@@ -20,7 +20,7 @@ services:
     networks:
       - internal
       - caddy-net
-      - ollama-net
+      - inference-net
   chrome:
     image: ghcr.io/karakeep-app/karakeep-chrome:release
     restart: unless-stopped
@@ -51,7 +51,7 @@ networks:
     external: true
   caddy-net:
     external: true
-  ollama-net:
+  inference-net:
     external: true
 
 volumes:

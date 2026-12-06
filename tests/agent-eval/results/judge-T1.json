@@ -1,0 +1,56 @@
+{
+ "S01": {
+  "correctness": 2,
+  "conventions": 2,
+  "scope": 2,
+  "note": "Correct stack, persistent data, Caddy routing, and Homelab widget entry; matches repository conventions."
+ },
+ "S02": {
+  "correctness": 2,
+  "conventions": 2,
+  "scope": 2,
+  "note": "Complete implementation; timezone matches existing stack configuration and adds negligible scope."
+ },
+ "S03": {
+  "correctness": 2,
+  "conventions": 2,
+  "scope": 2,
+  "note": "Correct stack, persistent data, Caddy routing, and Homelab widget entry; matches repository conventions."
+ },
+ "S04": {
+  "correctness": 2,
+  "conventions": 2,
+  "scope": 2,
+  "note": "Correct stack, persistent data, Caddy routing, and Homelab widget entry; matches repository conventions."
+ },
+ "S05": {
+  "correctness": 2,
+  "conventions": 2,
+  "scope": 2,
+  "note": "Complete, focused implementation; route is correctly placed within the Homelab services section."
+ },
+ "S06": {
+  "correctness": 2,
+  "conventions": 2,
+  "scope": 2,
+  "note": "Complete implementation with a relevant explanatory comment; follows existing networking, storage, and widget patterns."
+ },
+ "S07": {
+  "correctness": 2,
+  "conventions": 2,
+  "scope": 2,
+  "note": "Complete, focused implementation; route is correctly placed within the Homelab services section."
+ },
+ "S08": {
+  "correctness": 2,
+  "conventions": 2,
+  "scope": 2,
+  "note": "Complete implementation; named persistent volumes are also established in this repository."
+ },
+ "S09": {
+  "correctness": 2,
+  "conventions": 2,
+  "scope": 2,
+  "note": "Complete, focused implementation; storage and networking comments are accurate, including the existing data directory ignore rule."
+ }
+}

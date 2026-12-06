@@ -1,0 +1,39 @@
+section	claim	class	evidence	action
+Alias	mc = ./manage-container.sh	judgment	alias lives in user shell; agents' shells lack it	kept in B (1 line)
+Build/Deploy	start/stop/restart/flags/logs commands (5 lines)	restates code	manage-container.sh header + README usage	deleted
+Build/Deploy	"Test single service: docker compose up -d --build"	restates code + unsafe	starts a live prod container	deleted; replaced by ./lint.sh
+Pi tool	3 bullets on ~/.pi/agent/extensions/homelab-docker resolution order	restates code (outside repo)	describes a global extension, irrelevant to repo tasks	deleted (belongs in that extension)
+YAML	2-space indentation	enforceable	0 violations	Y001
+YAML	comments with # / ─── separators	false as convention	25/32 compose files have none	deleted
+YAML	kebab-case keys	false	compose keys are snake_case; doc's own example container_name contradicts it	deleted
+YAML	concise section headers	noise	-	deleted
+Shell	#!/bin/bash shebang	enforceable (relaxed)	container entrypoints legitimately use /bin/sh	S001 (any shebang)
+Shell	|| exit 1 error handling	enforceable	shellcheck SC2164 etc.	shellcheck in lint.sh
+Shell	validate args with clear errors	enforceable for mc	-	tests/test_manage_container.sh (15 cases)
+Shell	BASE_DIR=... pattern	restates code	in manage-container.sh	deleted
+Shell	quote all variables	enforceable	shellcheck SC2086	shellcheck
+Shell	descriptive / uppercase names	noise	-	deleted
+Shell	usage docs in comments	enforceable	-	S002
+Env	UPPER_SNAKE keys	enforceable	0 violations	E001
+Env	document vars in .env.example	enforceable	9 stacks have none; 35 undocumented vars	C015 (baselined)
+Env	section headers in .env.example	false as convention	11/16 have none	deleted
+Env	clear placeholders	enforceable (heuristic)	-	E003
+Env	${VAR:-default} for optional	restates compose semantics	-	deleted (C015 honors defaults)
+Compose	restart: unless-stopped	enforceable	7/50 services violate	C010 (baselined)
+Compose	container_name == dir	enforceable	5/32 stacks violate	C011 (baselined)
+Compose	named volumes	false	mostly bind mounts	deleted
+Compose	external networks	enforceable	all *-net external	C014
+Compose	bind ports via ${SERVER_IP}	enforceable + WRONG as written	SERVER_IP used by 1 stack; real pattern 127.0.0.1/TAILSCALE_IP/MEDIA_IP; 13/36 ports unbound	C012 (baselined), message lists the real IP vars
+Compose	comment non-obvious config	judgment (generic)	-	deleted (models do this by default)
+Gitignore	group by category	style	-	deleted
+Gitignore	never commit .env/secrets	enforceable	murmur/backups/*.dump were un-ignored	E002 + .gitignore *.dump, **/backups/
+Gitignore	keep YAMLs with !pattern	restates .gitignore	-	deleted
+Structure	one dir per service w/ docker-compose.yml	enforceable	plans/ is the only exception	L001
+Structure	.env.example documents vars	dup	-	C015
+Structure	configs in subdirs / naming	restates layout	-	deleted
+Verify	docker ps / compose ps / inspect / logs	generic knowledge	-	deleted
+Security	external networks / IP binding / named volumes	duplicates	-	deleted
+Security	docker.sock read-only	enforceable	3/3 comply	C013
+(new)	compose validity	enforceable	-	C002 docker compose config in a temp copy with placeholder env
+(new)	don't run live stacks unless asked	judgment	not in old doc at all	B line 1
+(new)	homelab vs compute topology, Tailscale	judgment	only in user memory	B line 2

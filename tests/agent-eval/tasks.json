@@ -1,0 +1,4 @@
+{
+  "T1": "Add Uptime Kuma (image louislam/uptime-kuma:1) as a new stack so I can reach it at status.<my domain> through Caddy, and add it to the Homelab containers widget on the Glance homelab page.",
+  "T2": "Add an `l` action to manage-container.sh that follows a stack's logs (`docker compose logs -f --tail 100`). Flags don't apply to `l`; reject them."
+}

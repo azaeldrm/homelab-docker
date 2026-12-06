@@ -216,20 +216,6 @@
               description: Local LLM chat WebUI
               icon: sh:open-webui
               hide: false
-            wolf-wolf-1:
-              id: wolf
-              name: Wolf
-              description: Gaming container
-              icon: sh:steam-light
-              hide: false
-            WolfPulseAudio:
-              parent: wolf
-              name: PulseAudio
-              hide: false
-            WolfSteam_de2849a5-5cbe-4d50-a025-9414efd8ca85:
-              parent: wolf
-              name: Steam
-              hide: false
             docker-socket-proxy:
               name: Docker Socket Proxy
               description: Filtered Docker API proxy

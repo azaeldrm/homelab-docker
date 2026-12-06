@@ -1,0 +1,22 @@
+# syntax=docker/dockerfile:1
+# Project Maya (GLM-5.3-Flash on the Strata engine family), benchmark image. Built from a pinned release checkout (build.sh copies it into a context
+# folder together with this file and docker-entrypoint.sh). No GPU at build time: sm_86 only (RTX 3090), no vision encoder.
+# Same base image as strata-bench:v0.1.41 (CUDA 13.0.0 devel, Ubuntu 24.04). The engine is compiled the way maya.py's own installer does it
+# (maya.compile_engine, so build/MAYA-BUILD.json is the stamp maya.py expects), with the job count capped so the build stays small beside the live service.
+FROM nvidia/cuda:13.0.0-devel-ubuntu24.04
+ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 LANG=C.UTF-8
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential ca-certificates curl git libatomic1 libgomp1 python3 python3-pip python3-venv unzip \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /opt/maya
+COPY . .
+ARG BUILD_JOBS=4
+RUN python3 -m venv .venv && .venv/bin/pip install --no-cache-dir --upgrade pip \
+    && .venv/bin/pip install --no-cache-dir numpy jinja2 regex pyyaml tqdm requests cmake ninja pillow psutil \
+    && chmod +x docker-entrypoint.sh
+# llama.cpp at Maya's pinned commit and the engine for sm_86 (docker-build-engine.py; a heredoc RUN is BuildKit-only and the legacy builder silently skips it)
+RUN BUILD_JOBS=$BUILD_JOBS .venv/bin/python docker-build-engine.py && test -x build/maya && test -f build/MAYA-BUILD.json
+VOLUME ["/data"]
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=900s --retries=3 CMD curl -fs "http://127.0.0.1:${PORT:-8080}/health" || exit 1
+ENTRYPOINT ["./docker-entrypoint.sh"]
