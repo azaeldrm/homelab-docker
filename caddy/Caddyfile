@@ -46,10 +46,6 @@ stronghold.{$DOMAIN} {
   tls internal
   reverse_proxy stronghold-stronghold-1:8118
 }
-stronghold.dev.{$DOMAIN} {
-  tls internal
-  reverse_proxy stronghold-dev-stronghold-1:8119
-}
 glkvm.{$DOMAIN} {
   tls internal
   reverse_proxy https://{$GLKVM_IP} {
@@ -91,6 +87,10 @@ murmur.compute.{$DOMAIN} {
 murmur.dev.compute.{$DOMAIN} {
   tls internal
   reverse_proxy {$COMPUTE_IP}:9020
+}
+stronghold.dev.compute.{$DOMAIN} {
+  tls internal
+  reverse_proxy {$COMPUTE_IP}:8118
 }
 ezcopper.dev.compute.{$DOMAIN} {
   tls internal
