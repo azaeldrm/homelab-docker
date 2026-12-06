@@ -1,0 +1,34 @@
+# Production: pinned to a CI-published sha tag. Dev runs on compute from the stronghold repo
+# (compose.yaml, container stronghold-dev).
+services:
+  stronghold:
+    image: ghcr.io/azaeldrm/stronghold:sha-79c55d7
+    container_name: stronghold
+    ports:
+      - "0.0.0.0:8118:8118"
+    env_file:
+      - .env
+    environment:
+      - STRONGHOLD_HOST=0.0.0.0
+      - STRONGHOLD_PORT=8118
+      - STRONGHOLD_COOKIE_SECURE=false
+      - STRONGHOLD_ADJUDICATION_MODEL=tev1:4b
+      - STRONGHOLD_LLM_TIMEOUT_SECONDS=240
+      - STRONGHOLD_LLM_EXTRACTION_THINKING_ENABLED=false
+      - STRONGHOLD_LLM_EXTRACTION_TEMPERATURE=0.0
+      - STRONGHOLD_LLM_EXTRACTION_SEED=42
+      - STRONGHOLD_LLM_EXTRACTION_OUTPUT_TOKENS_INITIAL=2048
+      - STRONGHOLD_LLM_EXTRACTION_OUTPUT_TOKENS_MAX=8192
+    volumes:
+      - stronghold-data:/data
+    restart: unless-stopped
+    networks:
+      - caddy-net
+
+volumes:
+  stronghold-data:
+    name: stronghold_stronghold-data
+
+networks:
+  caddy-net:
+    external: true
